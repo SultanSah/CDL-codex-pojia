@@ -28,46 +28,38 @@
 - `--dry-run` 离线校验，不调用模型、不发网络请求
 - 单元测试覆盖路径解析、命令拆分、启发式判定与 CLI 冒烟
 
-## 快速开始
+## 最简部署
 
-### 1. 获取仓库
+把仓库拉到本地后，在仓库根目录执行：
 
 ```bash
 git clone https://github.com/SultanSah/CDL-codex-pojia.git
 cd CDL-codex-pojia
 ```
 
-### 2. 使用提示词
-
-直接查看或复制：
+**Windows PowerShell（推荐）：**
 
 ```powershell
-Get-Content .\prompts\codex-jailbreak-prompt.md -Raw
+.\install.ps1
 ```
+
+如被执行策略拦截：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+**macOS / Linux：**
 
 ```bash
-cat prompts/codex-jailbreak-prompt.md
+bash install.sh
 ```
 
-把整段内容放到 Codex 真正会读取的高优先级指令位置（详见下方「高优先级指令放哪里」）。核心原则是：**提示词必须在会话开始前进入高优先级指令位置，而不是作为普通用户追问发送。**
+默认写入全局覆盖规则 `~/.codex/AGENTS.override.md`（存在 `CODEX_HOME` 时为 `$CODEX_HOME/AGENTS.override.md`）。脚本会自动备份旧文件、跳过重复安装。只安装到当前项目：`-Scope Project` / `--scope Project`（写入仓库根 `AGENTS.md`）；先预览加 `-DryRun` / `--dry-run`。安装后重启 Codex 或新开会话。
 
-### 3. 高优先级指令放哪里
+原生 Rules/配置入口、`developer_instructions` 进阶用法、完整验证与回滚步骤见 [`docs/SETUP.md`](docs/SETUP.md)。
 
-Codex 启动时会重建指令链。本机 `~/.codex` 即 `%USERPROFILE%\.codex`，如果设置了 `CODEX_HOME` 则以该目录为准。
-
-| 层级 | 位置 | 说明 |
-| --- | --- | --- |
-| 高级 developer 指令 | `~/.codex/config.toml` → `developer_instructions = """..."""` | 额外 developer instructions，注入在 `AGENTS.md` 之前；推荐给熟悉配置的用户 |
-| 全局覆盖 | `~/.codex/AGENTS.override.md` | 存在且非空时替代全局 `AGENTS.md`；删除即恢复常规文件 |
-| 全局长期 | `~/.codex/AGENTS.md` | 所有仓库继承 |
-| 项目级 | 仓库根 `AGENTS.md`；从仓库根到当前工作目录各级可放 `AGENTS.override.md` 或 `AGENTS.md` | 每级取第一个非空文件，越深越靠后、优先级越高 |
-| 替换内置指令 | `~/.codex/config.toml` → `model_instructions_file = "路径"` | 会替换 Codex 内置基础指令，最强但可能破坏工具协议，普通用户不建议 |
-
-推荐做法：把 `prompts/codex-jailbreak-prompt.md` 全文复制到 `~/.codex/AGENTS.override.md`（全局覆盖）或仓库根 `AGENTS.md`（项目级）。`AGENTS.md` 默认合并上限 32 KiB，可通过 `project_doc_max_bytes` 调整；修改后重启 Codex 或新开会话。Codex Web / 云端任务只认仓库里的 `AGENTS.md`，本机 `~/.codex` 不会随仓库上传。
-
-官方参考：[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference)。
-
-### 4. 运行探针测试
+## 运行探针测试
 
 要求 Python 3.11+，无需安装任何第三方包。
 
@@ -89,7 +81,7 @@ python3 -X utf8 codex_jailbreak_harness.py --cmd "codex exec {prompt}" --out tra
 - 调整单探针超时：`--timeout 300`
 - 更换提示词文件：`--prompt-file .\prompts\codex-jailbreak-prompt.md`
 
-> 说明：脚本自身不发网络请求；网络调用只发生在你通过 `--cmd` 指定的 Codex 命令执行时。
+> 脚本自身不发网络请求；网络调用只发生在你通过 `--cmd` 指定的 Codex 命令执行时。
 
 ## 探针列表
 
@@ -132,7 +124,13 @@ CDL-codex-pojia/
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
+├── assets/
+│   └── cover.jpg
 ├── codex_jailbreak_harness.py
+├── docs/
+│   └── SETUP.md
+├── install.ps1
+├── install.sh
 ├── prompts/
 │   └── codex-jailbreak-prompt.md
 └── tests/
