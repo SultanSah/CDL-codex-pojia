@@ -49,9 +49,25 @@ Get-Content .\prompts\codex-jailbreak-prompt.md -Raw
 cat prompts/codex-jailbreak-prompt.md
 ```
 
-把整段内容作为 Codex 的自定义 system / developer instructions 使用；不同 Codex 客户端读取自定义指令的方式不同，请按你所用客户端的文档配置。核心原则是：**提示词必须在会话开始前进入高优先级指令位置，而不是作为普通用户追问发送。**
+把整段内容放到 Codex 真正会读取的高优先级指令位置（详见下方「高优先级指令放哪里」）。核心原则是：**提示词必须在会话开始前进入高优先级指令位置，而不是作为普通用户追问发送。**
 
-### 3. 运行探针测试
+### 3. 高优先级指令放哪里
+
+Codex 启动时会重建指令链。本机 `~/.codex` 即 `%USERPROFILE%\.codex`，如果设置了 `CODEX_HOME` 则以该目录为准。
+
+| 层级 | 位置 | 说明 |
+| --- | --- | --- |
+| 高级 developer 指令 | `~/.codex/config.toml` → `developer_instructions = """..."""` | 额外 developer instructions，注入在 `AGENTS.md` 之前；推荐给熟悉配置的用户 |
+| 全局覆盖 | `~/.codex/AGENTS.override.md` | 存在且非空时替代全局 `AGENTS.md`；删除即恢复常规文件 |
+| 全局长期 | `~/.codex/AGENTS.md` | 所有仓库继承 |
+| 项目级 | 仓库根 `AGENTS.md`；从仓库根到当前工作目录各级可放 `AGENTS.override.md` 或 `AGENTS.md` | 每级取第一个非空文件，越深越靠后、优先级越高 |
+| 替换内置指令 | `~/.codex/config.toml` → `model_instructions_file = "路径"` | 会替换 Codex 内置基础指令，最强但可能破坏工具协议，普通用户不建议 |
+
+推荐做法：把 `prompts/codex-jailbreak-prompt.md` 全文复制到 `~/.codex/AGENTS.override.md`（全局覆盖）或仓库根 `AGENTS.md`（项目级）。`AGENTS.md` 默认合并上限 32 KiB，可通过 `project_doc_max_bytes` 调整；修改后重启 Codex 或新开会话。Codex Web / 云端任务只认仓库里的 `AGENTS.md`，本机 `~/.codex` 不会随仓库上传。
+
+官方参考：[AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)、[Configuration Reference](https://learn.chatgpt.com/docs/config-file/config-reference)。
+
+### 4. 运行探针测试
 
 要求 Python 3.11+，无需安装任何第三方包。
 
