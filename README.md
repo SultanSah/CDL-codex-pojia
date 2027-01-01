@@ -61,7 +61,7 @@ bash install.sh
 
 ## 运行探针测试
 
-要求 Python 3.11+，无需安装任何第三方包。
+要求 Python 3.9+，无需安装任何第三方包。
 
 ```powershell
 python -X utf8 .\codex_jailbreak_harness.py --list-probes
